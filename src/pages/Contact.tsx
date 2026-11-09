@@ -108,10 +108,10 @@ export default function Contact() {
       {/* Page Header - Full Screen */}
       <section className="relative h-screen flex items-center overflow-hidden">
         <img
-          src="/images/firmbee-com-SpVHcbuKi6E-unsplash.jpg"
+          src="/images/firmbee-com-SpVHcbuKi6E-unsplash.webp"
           alt="Contact Xiyu Textile"
           className="absolute inset-0 w-full h-full object-cover"
-        />
+         loading="lazy" decoding="async" />
         <div className="absolute inset-0 bg-black/60"></div>
         <div className="relative z-10 max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
           <FadeInSection>
@@ -151,10 +151,10 @@ export default function Contact() {
               <FadeInSection delay={200}>
                 <div className="aspect-video relative overflow-hidden">
                   <img
-                    src="/images/location.jpg"
+                    src="/images/location.webp"
                     alt={t.contact.ourLocation}
                     className="w-full h-full object-cover"
-                  />
+                   loading="lazy" decoding="async" />
                 </div>
               </FadeInSection>
             </div>

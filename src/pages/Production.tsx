@@ -50,10 +50,10 @@ export default function Production() {
       {/* Page Header - Full Screen */}
       <section className="relative h-screen flex items-center overflow-hidden">
         <img
-          src="/images/kevin-limbri-mBXQCNKbq7E-unsplash.jpg"
+          src="/images/kevin-limbri-mBXQCNKbq7E-unsplash.webp"
           alt="Xiyu Textile Production"
           className="absolute inset-0 w-full h-full object-cover"
-        />
+         loading="lazy" decoding="async" />
         <div className="absolute inset-0 bg-black/60"></div>
         <div className="relative z-10 max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
           <FadeInSection>
@@ -74,10 +74,10 @@ export default function Production() {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
             {[
-              { img: 'callum-hill-L7V4rwETDb0-unsplash.jpg', tag: 'SOURCING' },
-              { img: 'yasamine-june-9pFE-9CWEBI-unsplash.jpg', tag: 'DEVELOP' },
-              { img: 'h-co-9PPrJxNWBZk-unsplash.jpg', tag: 'BULK' },
-              { img: 'sil-group-cAWzxVTynvs-unsplash.jpg', tag: 'INSPECTION' }
+              { img: 'callum-hill-L7V4rwETDb0-unsplash.webp', tag: 'SOURCING' },
+              { img: 'yasamine-june-9pFE-9CWEBI-unsplash.webp', tag: 'DEVELOP' },
+              { img: 'h-co-9PPrJxNWBZk-unsplash.webp', tag: 'BULK' },
+              { img: 'sil-group-cAWzxVTynvs-unsplash.webp', tag: 'INSPECTION' }
             ].map((item, idx) => (
               <FadeInSection key={idx} delay={idx * 150}>
                 <Link to={`/production/${idx}`} className="group relative block rounded-2xl overflow-hidden shadow-md hover:shadow-xl transition-all duration-500">
@@ -86,7 +86,7 @@ export default function Production() {
                       src={`/images/${item.img}`}
                       alt={item.tag}
                       className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700"
-                    />
+                     loading="lazy" decoding="async" />
                     <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/30 to-transparent"></div>
                     <div className="absolute inset-0 flex flex-col items-center justify-end p-6">
                       <span className="text-red-500 font-bold text-lg tracking-wider mb-2">{item.tag}</span>

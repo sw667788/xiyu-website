@@ -7,3 +7,7 @@ node_modules/
 .vercel/
 .ssr-build/
 *.log
+
+# 充值系统已迁到客户自己的服务器（http://110.42.56.212:8090/recharge），
+# 不再部署到 Vercel。文件保留在本仓库里，因为它同时是服务器端的源码。
+api/recharge.py

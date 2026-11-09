@@ -59,10 +59,10 @@ export default function Products() {
       <section className="relative h-screen flex items-center overflow-hidden">
         <div className="absolute inset-0 w-full h-full">
           <img
-            src="/images/moonstarious-project-KbaSNX-6Vdo-unsplash.jpg"
+            src="/images/moonstarious-project-KbaSNX-6Vdo-unsplash.webp"
             alt="Xiyu Textile Products"
             className="w-full h-full object-cover object-center"
-          />
+           loading="lazy" decoding="async" />
         </div>
         <div className="absolute inset-0 bg-black/60"></div>
         <div className="relative z-10 max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -120,8 +120,8 @@ export default function Products() {
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-12">
             {activeSeries === 0 && [
-              { img: 'chuttersnap-reA-vD9KHwg-unsplash.jpg', name: t.products.series[0].products[0].name, eco: t.products.series[0].products[0].eco, use: t.products.series[0].products[0].use },
-              { img: 'victor-volkov-mPCCiE4vpzQ-unsplash.jpg', name: t.products.series[0].products[1].name, eco: t.products.series[0].products[1].eco, use: t.products.series[0].products[1].use }
+              { img: 'chuttersnap-reA-vD9KHwg-unsplash.webp', name: t.products.series[0].products[0].name, eco: t.products.series[0].products[0].eco, use: t.products.series[0].products[0].use },
+              { img: 'victor-volkov-mPCCiE4vpzQ-unsplash.webp', name: t.products.series[0].products[1].name, eco: t.products.series[0].products[1].eco, use: t.products.series[0].products[1].use }
             ].map((product, idx) => (
               <FadeInSection key={idx} delay={idx * 150}>
                 <div className="group">
@@ -130,7 +130,7 @@ export default function Products() {
                       src={`/images/${product.img}`}
                       alt={product.name}
                       className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"
-                    />
+                     loading="lazy" decoding="async" />
                   </div>
                   <div>
                     <h3 className="text-2xl font-bold text-gray-900 mb-4">{product.name}</h3>
@@ -147,8 +147,8 @@ export default function Products() {
               </FadeInSection>
             ))}
             {activeSeries === 1 && [
-              { img: 'moonstarious-project-wl2TODALiAY-unsplash.jpg', name: t.products.series[1].products[0].name, eco: t.products.series[1].products[0].eco, use: t.products.series[1].products[0].use },
-              { img: 'divazus-fabric-store-gep5qKPlDzA-unsplash.jpg', name: t.products.series[1].products[1].name, eco: t.products.series[1].products[1].eco, use: t.products.series[1].products[1].use }
+              { img: 'moonstarious-project-wl2TODALiAY-unsplash.webp', name: t.products.series[1].products[0].name, eco: t.products.series[1].products[0].eco, use: t.products.series[1].products[0].use },
+              { img: 'divazus-fabric-store-gep5qKPlDzA-unsplash.webp', name: t.products.series[1].products[1].name, eco: t.products.series[1].products[1].eco, use: t.products.series[1].products[1].use }
             ].map((product, idx) => (
               <FadeInSection key={idx} delay={idx * 150}>
                 <div className="group">
@@ -157,7 +157,7 @@ export default function Products() {
                       src={`/images/${product.img}`}
                       alt={product.name}
                       className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"
-                    />
+                     loading="lazy" decoding="async" />
                   </div>
                   <div>
                     <h3 className="text-2xl font-bold text-gray-900 mb-4">{product.name}</h3>
@@ -174,8 +174,8 @@ export default function Products() {
               </FadeInSection>
             ))}
             {activeSeries === 2 && [
-              { img: 'raelle-cameron-eHm_wq_Ys7M-unsplash.jpg', name: t.products.series[2].products[0].name, eco: t.products.series[2].products[0].eco, use: t.products.series[2].products[0].use },
-              { img: 'edo-IjAZtZ7cZW8-unsplash.jpg', name: t.products.series[2].products[1].name, eco: t.products.series[2].products[1].eco, use: t.products.series[2].products[1].use }
+              { img: 'raelle-cameron-eHm_wq_Ys7M-unsplash.webp', name: t.products.series[2].products[0].name, eco: t.products.series[2].products[0].eco, use: t.products.series[2].products[0].use },
+              { img: 'edo-IjAZtZ7cZW8-unsplash.webp', name: t.products.series[2].products[1].name, eco: t.products.series[2].products[1].eco, use: t.products.series[2].products[1].use }
             ].map((product, idx) => (
               <FadeInSection key={idx} delay={idx * 150}>
                 <div className="group">
@@ -184,7 +184,7 @@ export default function Products() {
                       src={`/images/${product.img}`}
                       alt={product.name}
                       className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"
-                    />
+                     loading="lazy" decoding="async" />
                   </div>
                   <div>
                     <h3 className="text-2xl font-bold text-gray-900 mb-4">{product.name}</h3>
@@ -201,8 +201,8 @@ export default function Products() {
               </FadeInSection>
             ))}
             {activeSeries === 3 && [
-              { img: 'ekaterina-grosheva-Htzlqefo8Rg-unsplash.jpg', name: t.products.series[3].products[0].name, eco: t.products.series[3].products[0].eco, use: t.products.series[3].products[0].use },
-              { img: 'moonstarious-project-R2Z3xE7nsB8-unsplash.jpg', name: t.products.series[3].products[1].name, eco: t.products.series[3].products[1].eco, use: t.products.series[3].products[1].use }
+              { img: 'ekaterina-grosheva-Htzlqefo8Rg-unsplash.webp', name: t.products.series[3].products[0].name, eco: t.products.series[3].products[0].eco, use: t.products.series[3].products[0].use },
+              { img: 'moonstarious-project-R2Z3xE7nsB8-unsplash.webp', name: t.products.series[3].products[1].name, eco: t.products.series[3].products[1].eco, use: t.products.series[3].products[1].use }
             ].map((product, idx) => (
               <FadeInSection key={idx} delay={idx * 150}>
                 <div className="group">
@@ -211,7 +211,7 @@ export default function Products() {
                       src={`/images/${product.img}`}
                       alt={product.name}
                       className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"
-                    />
+                     loading="lazy" decoding="async" />
                   </div>
                   <div>
                     <h3 className="text-2xl font-bold text-gray-900 mb-4">{product.name}</h3>
@@ -228,8 +228,8 @@ export default function Products() {
               </FadeInSection>
             ))}
             {activeSeries === 4 && [
-              { img: 'wyteshot-toQSUFO1hSA-unsplash.jpg', name: t.products.series[4].products[0].name, eco: t.products.series[4].products[0].eco, use: t.products.series[4].products[0].use },
-              { img: 'tasha-kostyuk-UKnEy-YX3Pc-unsplash.jpg', name: t.products.series[4].products[1].name, eco: t.products.series[4].products[1].eco, use: t.products.series[4].products[1].use }
+              { img: 'wyteshot-toQSUFO1hSA-unsplash.webp', name: t.products.series[4].products[0].name, eco: t.products.series[4].products[0].eco, use: t.products.series[4].products[0].use },
+              { img: 'tasha-kostyuk-UKnEy-YX3Pc-unsplash.webp', name: t.products.series[4].products[1].name, eco: t.products.series[4].products[1].eco, use: t.products.series[4].products[1].use }
             ].map((product, idx) => (
               <FadeInSection key={idx} delay={idx * 150}>
                 <div className="group">
@@ -238,7 +238,7 @@ export default function Products() {
                       src={`/images/${product.img}`}
                       alt={product.name}
                       className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"
-                    />
+                     loading="lazy" decoding="async" />
                   </div>
                   <div>
                     <h3 className="text-2xl font-bold text-gray-900 mb-4">{product.name}</h3>

@@ -39,10 +39,10 @@ const FadeInSection = ({ children, delay = 0 }: { children: React.ReactNode; del
 };
 
 const images = [
-  'callum-hill-L7V4rwETDb0-unsplash.jpg',
-  'yasamine-june-9pFE-9CWEBI-unsplash.jpg',
-  'h-co-9PPrJxNWBZk-unsplash.jpg',
-  'sil-group-cAWzxVTynvs-unsplash.jpg'
+  'callum-hill-L7V4rwETDb0-unsplash.webp',
+  'yasamine-june-9pFE-9CWEBI-unsplash.webp',
+  'h-co-9PPrJxNWBZk-unsplash.webp',
+  'sil-group-cAWzxVTynvs-unsplash.webp'
 ];
 
 const tags = ['SOURCING', 'DEVELOP', 'BULK', 'INSPECTION'];
@@ -80,7 +80,7 @@ export default function ProcessDetail() {
           src={`/images/${img}`}
           alt={process.step}
           className="absolute inset-0 w-full h-full object-cover"
-        />
+         loading="lazy" decoding="async" />
         <div className="absolute inset-0 bg-black/60"></div>
         <div className="relative z-10 max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
           <FadeInSection>
@@ -131,7 +131,7 @@ export default function ProcessDetail() {
                   src={`/images/${img}`}
                   alt={process.step}
                   className="w-full h-full object-cover aspect-[4/3]"
-                />
+                 loading="lazy" decoding="async" />
               </div>
             </div>
           </FadeInSection>

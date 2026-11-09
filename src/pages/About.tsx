@@ -50,10 +50,10 @@ export default function About() {
       {/* Page Header - Full Screen Image */}
       <section className="relative h-screen flex items-center overflow-hidden">
         <img
-          src="/images/dane-deaner-_-KLkj7on_c-unsplash.jpg"
+          src="/images/dane-deaner-_-KLkj7on_c-unsplash.webp"
           alt="About Xiyu Textile"
           className="absolute inset-0 w-full h-full object-cover"
-        />
+         loading="lazy" decoding="async" />
         <div className="absolute inset-0 bg-black/60"></div>
         <div className="relative z-10 max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
           <FadeInSection>
@@ -77,10 +77,10 @@ export default function About() {
             <FadeInSection>
               <div className="aspect-[4/3] relative overflow-hidden">
                 <img
-                  src="/images/abbe-sublett-nxZDMUQhN4o-unsplash.jpg"
+                  src="/images/abbe-sublett-nxZDMUQhN4o-unsplash.webp"
                   alt={t.about.intro.title}
                   className="w-full h-full object-cover"
-                />
+                 loading="lazy" decoding="async" />
               </div>
             </FadeInSection>
             <FadeInSection delay={200}>
@@ -108,10 +108,10 @@ export default function About() {
             <FadeInSection className="order-1 lg:order-2">
               <div className="aspect-[4/3] relative overflow-hidden">
                 <img
-                  src="/images/slidebean-HH7OwIClUsY-unsplash.jpg"
+                  src="/images/slidebean-HH7OwIClUsY-unsplash.webp"
                   alt={t.about.philosophy.title}
                   className="w-full h-full object-cover"
-                />
+                 loading="lazy" decoding="async" />
               </div>
             </FadeInSection>
           </div>
@@ -121,10 +121,10 @@ export default function About() {
             <FadeInSection>
               <div className="aspect-[4/3] relative overflow-hidden">
                 <img
-                  src="/images/krakenimages-Y5bvRlcCx8k-unsplash.jpg"
+                  src="/images/krakenimages-Y5bvRlcCx8k-unsplash.webp"
                   alt={t.about.strength.title}
                   className="w-full h-full object-cover"
-                />
+                 loading="lazy" decoding="async" />
               </div>
             </FadeInSection>
             <FadeInSection delay={200}>

@@ -117,9 +117,12 @@ export default function Home() {
         {/* Animated Background Image */}
         <div className="absolute inset-0">
           <img
-            src="/images/hero-opt.jpg"
+            src="/images/hero-opt.webp"
             alt="Xiyu Textile"
             className="hero-img w-full h-full object-cover"
+            loading="eager"
+            {...{ fetchpriority: 'high' }}
+            decoding="async"
           />
           {/* Dark Overlay */}
           <div className="absolute inset-0 bg-black/50"></div>
@@ -186,10 +189,10 @@ export default function Home() {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
             {[
-              { to: '/about', img: 'dane-deaner-_-KLkj7on_c-unsplash.jpg', title: t.home.quickNav.items[0].title, desc: t.home.quickNav.items[0].desc },
-              { to: '/products', img: 'vitalijs-barilo-azMZaQCUyV8-unsplash.jpg', title: t.home.quickNav.items[1].title, desc: t.home.quickNav.items[1].desc },
-              { to: '/production', img: 'kevin-limbri-mBXQCNKbq7E-unsplash.jpg', title: t.home.quickNav.items[2].title, desc: t.home.quickNav.items[2].desc },
-              { to: '/contact', img: 'firmbee-com-SpVHcbuKi6E-unsplash.jpg', title: t.home.quickNav.items[3].title, desc: t.home.quickNav.items[3].desc }
+              { to: '/about', img: 'dane-deaner-_-KLkj7on_c-unsplash.webp', title: t.home.quickNav.items[0].title, desc: t.home.quickNav.items[0].desc },
+              { to: '/products', img: 'vitalijs-barilo-azMZaQCUyV8-unsplash.webp', title: t.home.quickNav.items[1].title, desc: t.home.quickNav.items[1].desc },
+              { to: '/production', img: 'kevin-limbri-mBXQCNKbq7E-unsplash.webp', title: t.home.quickNav.items[2].title, desc: t.home.quickNav.items[2].desc },
+              { to: '/contact', img: 'firmbee-com-SpVHcbuKi6E-unsplash.webp', title: t.home.quickNav.items[3].title, desc: t.home.quickNav.items[3].desc }
             ].map((item, idx) => (
               <FadeInSection key={idx} delay={idx * 150}>
                 <Link
@@ -201,7 +204,7 @@ export default function Home() {
                       src={`/images/${item.img}`}
                       alt={item.title}
                       className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"
-                    />
+                     loading="lazy" decoding="async" />
                     <div className="absolute inset-0 bg-gradient-to-t from-gray-900/80 to-transparent z-10"></div>
                   </div>
                   <div className="absolute bottom-0 left-0 right-0 p-6 z-20 text-white">
@@ -264,10 +267,10 @@ export default function Home() {
             <FadeInSection>
               <div className="aspect-[4/3] relative overflow-hidden">
                 <img
-                  src="/images/amina-atar-4mEyvORkbN0-unsplash.jpg"
+                  src="/images/amina-atar-4mEyvORkbN0-unsplash.webp"
                   alt={t.home.ourCommitment}
                   className="w-full h-full object-cover"
-                />
+                 loading="lazy" decoding="async" />
               </div>
             </FadeInSection>
             <FadeInSection delay={200}>
