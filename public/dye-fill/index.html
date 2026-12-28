@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>染厂跟单 · 环节时间填报</title>
+<style>
+:root{--bg:#f6f7f9;--card:#fff;--line:#e5e7eb;--text:#1f2937;--muted:#6b7280;
+--brand:#2563eb;--brand-soft:#eff6ff;--green:#059669;--red:#dc2626}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:14px/1.5 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif}
+.wrap{max-width:1580px;margin:0 auto;padding:22px 18px 60px}
+.hd h1{margin:0;font-size:22px;font-weight:700;letter-spacing:-.02em}
+.hd .sub{color:var(--muted);font-size:12px;margin-top:4px;margin-bottom:16px}
+.bar{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:13px 16px;margin-bottom:14px;display:flex;flex-wrap:wrap;gap:14px;align-items:center}
+.bar label{font-size:12px;color:var(--muted);margin-right:6px}
+select,input[type=search],input[type=date]{border:1px solid var(--line);border-radius:8px;padding:7px 9px;font:inherit;background:#fff;color:var(--text);outline:none}
+input[type=date]{font-size:12px;width:138px;padding:6px 7px}
+select:focus,input:focus{border-color:var(--brand);box-shadow:0 0 0 3px var(--brand-soft)}
+table{width:100%;border-collapse:collapse;background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+th{background:#f9fafb;text-align:left;font-size:12px;color:var(--muted);font-weight:600;padding:11px 9px;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:10px 9px;border-bottom:1px solid #f1f3f5;vertical-align:middle}
+tr:last-child td{border-bottom:none}
+tr:hover td{background:#fafbfc}
+.ord{font-weight:700;font-variant-numeric:tabular-nums}
+.color{font-size:12px;color:var(--muted);margin-top:2px}
+.btn{border:none;border-radius:8px;padding:7px 12px;font:inherit;font-size:12px;font-weight:600;cursor:pointer;background:var(--brand);color:#fff;white-space:nowrap}
+.btn:hover{background:#1d4ed8}
+.btn:disabled{background:#d1d5db;cursor:default}
+.msg{font-size:11px;margin-top:3px}
+.msg.ok{color:var(--green);font-weight:600}
+.msg.err{color:var(--red);font-weight:600}
+.empty{text-align:center;color:var(--muted);padding:42px 10px}
+#toast{position:fixed;right:20px;bottom:20px;background:#111827;color:#fff;padding:10px 16px;border-radius:8px;font-size:12px;display:none;z-index:9}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="hd">
+    <h1>染厂跟单 · 环节时间填报</h1>
+    <div class="sub">加载中…</div>
+  </div>
+  <div class="bar">
+    <div><label>染厂跟单</label><select id="fTell"><option value="ALL">全部跟单</option></select></div>
+    <div><label>品名</label><input type="search" id="q" placeholder="模糊搜索品名（也支持订单/颜色）" style="min-width:280px"></div>
+  </div>
+  <table>
+    <thead><tr>
+      <th style="width:130px">订单</th><th style="width:130px">客户颜色</th><th style="width:220px">品名</th>
+      <th style="width:145px">白胚到厂</th><th style="width:145px">开卡</th><th style="width:145px">配桶</th>
+      <th style="width:145px">前处理结束</th><th style="width:145px">复样</th><th style="width:145px">染色日期</th>
+      <th style="width:90px">保存</th>
+    </tr></thead>
+    <tbody id="tb"></tbody>
+  </table>
+</div>
+<div id="toast"></div>
+<script>
+const URL_TOKEN = new URLSearchParams(location.search).get("token") || "";
+let DATA = {today:"", people:[], stages:[], rows:[]};
+async function load(){
+  const r = await fetch("/api/dye_fill?r=data" + (URL_TOKEN ? "&token=" + encodeURIComponent(URL_TOKEN) : ""));
+  const j = await r.json();
+  if(!r.ok || !j.ok) throw new Error(j.error || ("HTTP "+r.status));
+  DATA = j.data;
+  document.querySelector(".hd .sub").textContent = DATA.today + " · 共 " + DATA.rows.length + " 行";
+}
+
+let filterTell = "ALL";
+const errs = {}, notes = {};
+const tellSel = document.getElementById("fTell");
+DATA.people.forEach(p => {const o=document.createElement("option");o.value=p;o.textContent=p;tellSel.appendChild(o);});
+tellSel.value = "ALL";
+function esc(s){return String(s||"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+function norm(s){return String(s||"").toLowerCase().replace(/\s+/g,"");}
+function toast(t){const e=document.getElementById("toast");e.textContent=t;e.style.display="block";setTimeout(()=>e.style.display="none",2400);}
+function visible(){
+  const q=norm(document.getElementById("q").value);
+  return DATA.rows.filter(x=>(filterTell==="ALL"||x.tella===filterTell)&&
+    (!q||norm(x.product).includes(q)||norm(x.order).includes(q)||norm(x.color).includes(q)));
+}
+function render(){
+  const rows=visible(), tb=document.getElementById("tb");
+  if(!rows.length){tb.innerHTML='<tr><td colspan="10" class="empty">没有符合条件的订单</td></tr>';return;}
+  tb.innerHTML=rows.map(x=>{
+    const cells=DATA.stages.map(st=>'<td><input type="date" data-rid="'+esc(x.rid)+'" data-stage="'+esc(st)+'" value="'+esc(x.dates[st]||"")+'"></td>').join("");
+    let note='';
+    if(notes[x.rid]) note='<div class="msg ok">已写入飞书表</div>';
+    if(errs[x.rid]) note='<div class="msg err">'+esc(errs[x.rid])+'</div>';
+    return '<tr>'+
+      '<td class="ord">'+esc(x.order)+'</td>'+
+      '<td>'+esc(x.color||"—")+'</td>'+
+      '<td>'+esc(x.product||"—")+'</td>'+ cells +
+      '<td><button class="btn" onclick="save(\''+esc(x.rid)+'\')">保存</button>'+note+'</td></tr>';
+  }).join("");
+}
+window.save=async function(rid){
+  const inputs=[...document.querySelectorAll('input[data-rid="'+rid+'"]')];
+  const dates={}; inputs.forEach(i=>dates[i.dataset.stage]=i.value);
+  const btn=inputs[0]?.closest("tr")?.querySelector(".btn");
+  if(btn){btn.disabled=true;btn.textContent="写入中";}
+  delete errs[rid]; delete notes[rid];
+  try{
+    const r=await fetch("/api/dye_fill"+(URL_TOKEN?"?token="+encodeURIComponent(URL_TOKEN):""),{method:"POST",headers:{"Content-Type":"application/json","X-Auth-Token":URL_TOKEN},
+      body:JSON.stringify({record_id:rid,dates:dates})});
+    const j=await r.json();
+    if(!r.ok||!j.ok) throw new Error(j.error||("HTTP "+r.status));
+    notes[rid]=true; toast("已写入飞书表");
+  }catch(e){errs[rid]="写入失败："+e.message;toast("写入失败");}
+  if(btn){btn.disabled=false;btn.textContent="保存";}
+  render();
+};
+tellSel.onchange=e=>{filterTell=e.target.value;render();};
+document.getElementById("q").oninput=render;
+load().then(render).catch(e=>{document.getElementById("tb").innerHTML='<tr><td colspan="10" class="empty">加载失败：'+esc(e.message)+'</td></tr>';});
+</script>
+</body>
+</html>
