@@ -41,7 +41,7 @@ tr:hover td{background:#fafbfc}
     <div class="sub">加载中…</div>
   </div>
   <div class="bar">
-    <div><label>染厂跟单</label><select id="fTell"><option value="ALL">全部跟单</option></select></div>
+    <div><label>染厂跟单</label><select id="fTell"><option value="ALL">全部跟单（加载中…）</option></select></div>
     <div><label>品名</label><input type="search" id="q" placeholder="模糊搜索品名（也支持订单/颜色）" style="min-width:280px"></div>
   </div>
   <table>
@@ -51,7 +51,7 @@ tr:hover td{background:#fafbfc}
       <th style="width:145px">前处理结束</th><th style="width:145px">复样</th><th style="width:145px">染色日期</th>
       <th style="width:90px">保存</th>
     </tr></thead>
-    <tbody id="tb"></tbody>
+    <tbody id="tb"><tr><td colspan="10" class="empty">正在加载填报数据…</td></tr></tbody>
   </table>
 </div>
 <div id="toast"></div>
@@ -63,14 +63,27 @@ async function load(){
   const j = await r.json();
   if(!r.ok || !j.ok) throw new Error(j.error || ("HTTP "+r.status));
   DATA = j.data;
+  fillPeople();
   document.querySelector(".hd .sub").textContent = DATA.today + " · 共 " + DATA.rows.length + " 行";
 }
 
 let filterTell = "ALL";
 const errs = {}, notes = {};
 const tellSel = document.getElementById("fTell");
-DATA.people.forEach(p => {const o=document.createElement("option");o.value=p;o.textContent=p;tellSel.appendChild(o);});
-tellSel.value = "ALL";
+function fillPeople(){
+  tellSel.innerHTML = '<option value="ALL">全部跟单（' + DATA.rows.length + '）</option>';
+  DATA.people.forEach(p => {
+    if(p === "待分配" && !DATA.rows.some(x => x.tella === p)) return;
+    const n = DATA.rows.filter(x => x.tella === p).length;
+    const o = document.createElement("option");
+    o.value = p;
+    o.textContent = p + "（" + n + "）";
+    tellSel.appendChild(o);
+  });
+  tellSel.value = filterTell;
+  if(![...tellSel.options].some(o => o.value === filterTell)) filterTell = "ALL";
+  tellSel.value = filterTell;
+}
 function esc(s){return String(s||"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
 function norm(s){return String(s||"").toLowerCase().replace(/\s+/g,"");}
 function toast(t){const e=document.getElementById("toast");e.textContent=t;e.style.display="block";setTimeout(()=>e.style.display="none",2400);}
@@ -112,7 +125,10 @@ window.save=async function(rid){
 };
 tellSel.onchange=e=>{filterTell=e.target.value;render();};
 document.getElementById("q").oninput=render;
-load().then(render).catch(e=>{document.getElementById("tb").innerHTML='<tr><td colspan="10" class="empty">加载失败：'+esc(e.message)+'</td></tr>';});
+load().then(render).catch(e=>{
+  tellSel.innerHTML='<option value="ALL">全部跟单</option>';
+  document.getElementById("tb").innerHTML='<tr><td colspan="10" class="empty">加载失败：'+esc(e.message)+'</td></tr>';
+});
 </script>
 </body>
 </html>

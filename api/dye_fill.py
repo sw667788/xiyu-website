@@ -11,9 +11,12 @@
 GET  /api/dye_fill?r=data   拉取填报数据（白坯登记订单对应颜色明细行）
 POST /api/dye_fill          body={record_id, dates:{环节: YYYY-MM-DD|""}} 写回飞书
 """
+import concurrent.futures
 import datetime as dt
 import json
 import os
+import threading
+import time
 import urllib.parse
 import urllib.request
 
@@ -36,9 +39,17 @@ BASE = "https://open.feishu.cn/open-apis"
 ACCESS_TOKEN = os.environ.get("DYE_FILL_TOKEN", "")
 
 app = Flask(__name__)
+_LOCK = threading.Lock()
+_CACHE = {"token": "", "token_ts": 0.0, "data": None, "data_ts": 0.0}
+TOKEN_TTL = 3000      # tenant_access_token 缓存 50 分钟（飞书有效期 2 小时）
+DATA_TTL = 120        # 填报数据缓存 2 分钟，避免每次打开页面都串行拉飞书两张表
 
 
 def _tenant_token():
+    now = time.time()
+    with _LOCK:
+        if _CACHE["token"] and now - _CACHE["token_ts"] < TOKEN_TTL:
+            return _CACHE["token"]
     aid = os.environ.get("FEISHU_APP_ID") or ""
     sec = os.environ.get("FEISHU_APP_SECRET") or ""
     if not aid or not sec:
@@ -56,6 +67,9 @@ def _tenant_token():
     tok = out.get("tenant_access_token")
     if not tok:
         raise RuntimeError("tenant_access_token 获取失败")
+    with _LOCK:
+        _CACHE["token"] = tok
+        _CACHE["token_ts"] = time.time()
     return tok
 
 
@@ -121,8 +135,11 @@ def _person_names(v):
 
 
 def _data(tok):
-    reg = _fetch_table(tok, REG_TID)
-    details = _fetch_table(tok, TID)
+    # 两张飞书表并发拉取，避免串行等待翻倍
+    with concurrent.futures.ThreadPoolExecutor(max_workers=2) as ex:
+        f_reg = ex.submit(_fetch_table, tok, REG_TID)
+        f_det = ex.submit(_fetch_table, tok, TID)
+        reg, details = f_reg.result(), f_det.result()
     reg_orders = {_norm(r["fields"].get("所属订单")) for r in reg
                   if _norm(r["fields"].get("所属订单"))}
     rows = []
@@ -143,6 +160,20 @@ def _data(tok):
     rows.sort(key=lambda x: (x["order"], x["color"], x["product"]))
     return {"today": dt.datetime.now(TZ8).date().isoformat(),
             "people": PEOPLE, "stages": DYE, "rows": rows}
+
+
+def get_data():
+    now = time.time()
+    with _LOCK:
+        if _CACHE["data"] is not None and now - _CACHE["data_ts"] < DATA_TTL:
+            d = dict(_CACHE["data"])
+            d["today"] = dt.datetime.now(TZ8).date().isoformat()
+            return d
+    d = _data(_tenant_token())
+    with _LOCK:
+        _CACHE["data"] = d
+        _CACHE["data_ts"] = time.time()
+    return d
 
 
 def _put_dates(tok, rid, dates):
@@ -181,9 +212,12 @@ def entry():
             if not isinstance(dates, dict) or not dates:
                 return jsonify({"ok": False, "error": "缺少日期数据"}), 400
             _put_dates(_tenant_token(), rid, dates)
+            with _LOCK:
+                _CACHE["data"] = None
+                _CACHE["data_ts"] = 0.0
             return jsonify({"ok": True, "record_id": rid})
         if request.args.get("r") == "data":
-            return jsonify({"ok": True, "data": _data(_tenant_token())})
+            return jsonify({"ok": True, "data": get_data()})
         return jsonify({"ok": False, "error": "未知请求"}), 400
     except Exception as e:
         return jsonify({"ok": False, "error": repr(e)}), 500
