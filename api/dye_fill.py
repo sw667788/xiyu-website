@@ -42,7 +42,7 @@ app = Flask(__name__)
 _LOCK = threading.Lock()
 _CACHE = {"token": "", "token_ts": 0.0, "data": None, "data_ts": 0.0}
 TOKEN_TTL = 3000      # tenant_access_token 缓存 50 分钟（飞书有效期 2 小时）
-DATA_TTL = 120        # 填报数据缓存 2 分钟，避免每次打开页面都串行拉飞书两张表
+DATA_TTL = 300        # 填报数据缓存 5 分钟，避免每次打开页面都串行拉飞书两张表
 
 
 def _tenant_token():

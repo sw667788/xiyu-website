@@ -57,22 +57,26 @@ tr:hover td{background:#fafbfc}
 <div id="toast"></div>
 <script>
 const URL_TOKEN = new URLSearchParams(location.search).get("token") || "";
+const CACHE_KEY = "dye_fill_cache_v1";
 let DATA = {today:"", people:[], stages:[], rows:[]};
-async function load(){
-  const r = await fetch("/api/dye_fill?r=data" + (URL_TOKEN ? "&token=" + encodeURIComponent(URL_TOKEN) : ""));
-  const j = await r.json();
-  if(!r.ok || !j.ok) throw new Error(j.error || ("HTTP "+r.status));
-  DATA = j.data;
-  fillPeople();
-  document.querySelector(".hd .sub").textContent = DATA.today + " · 共 " + DATA.rows.length + " 行";
-}
-
 let filterTell = "ALL";
 const errs = {}, notes = {};
 const tellSel = document.getElementById("fTell");
+
+function esc(s){return String(s||"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+function norm(s){return String(s||"").toLowerCase().replace(/\s+/g,"");}
+function toast(t){const e=document.getElementById("toast");e.textContent=t;e.style.display="block";setTimeout(()=>e.style.display="none",2400);}
+function readLocal(){try{return JSON.parse(localStorage.getItem(CACHE_KEY)||"null");}catch(e){return null;}}
+function saveLocal(d){try{localStorage.setItem(CACHE_KEY,JSON.stringify({ts:Date.now(),data:d}));}catch(e){}}
+function patchLocal(rid,dates){
+  const c=readLocal();
+  if(!c||!c.data||!Array.isArray(c.data.rows))return;
+  const row=c.data.rows.find(x=>x.rid===rid);
+  if(row){Object.assign(row.dates,dates);saveLocal(c.data);}
+}
 function fillPeople(){
   tellSel.innerHTML = '<option value="ALL">全部跟单（' + DATA.rows.length + '）</option>';
-  DATA.people.forEach(p => {
+  (DATA.people||[]).forEach(p => {
     if(p === "待分配" && !DATA.rows.some(x => x.tella === p)) return;
     const n = DATA.rows.filter(x => x.tella === p).length;
     const o = document.createElement("option");
@@ -80,23 +84,33 @@ function fillPeople(){
     o.textContent = p + "（" + n + "）";
     tellSel.appendChild(o);
   });
-  tellSel.value = filterTell;
   if(![...tellSel.options].some(o => o.value === filterTell)) filterTell = "ALL";
   tellSel.value = filterTell;
 }
-function esc(s){return String(s||"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
-function norm(s){return String(s||"").toLowerCase().replace(/\s+/g,"");}
-function toast(t){const e=document.getElementById("toast");e.textContent=t;e.style.display="block";setTimeout(()=>e.style.display="none",2400);}
+function applyData(d, fresh){
+  DATA = d;
+  fillPeople();
+  render();
+  document.querySelector(".hd .sub").textContent = d.today + " · 共 " + d.rows.length + " 行" + (fresh ? "" : "（本地缓存，正在更新…）");
+  if(fresh) saveLocal(d);
+}
+async function refresh(){
+  const r = await fetch("/api/dye_fill?r=data" + (URL_TOKEN ? "&token=" + encodeURIComponent(URL_TOKEN) : ""));
+  const j = await r.json();
+  if(!r.ok || !j.ok) throw new Error(j.error || ("HTTP "+r.status));
+  applyData(j.data, true);
+}
 function visible(){
   const q=norm(document.getElementById("q").value);
   return DATA.rows.filter(x=>(filterTell==="ALL"||x.tella===filterTell)&&
     (!q||norm(x.product).includes(q)||norm(x.order).includes(q)||norm(x.color).includes(q)));
 }
 function render(){
+  if(!DATA.rows.length)return;
   const rows=visible(), tb=document.getElementById("tb");
   if(!rows.length){tb.innerHTML='<tr><td colspan="10" class="empty">没有符合条件的订单</td></tr>';return;}
   tb.innerHTML=rows.map(x=>{
-    const cells=DATA.stages.map(st=>'<td><input type="date" data-rid="'+esc(x.rid)+'" data-stage="'+esc(st)+'" value="'+esc(x.dates[st]||"")+'"></td>').join("");
+    const cells=(DATA.stages||[]).map(st=>'<td><input type="date" data-rid="'+esc(x.rid)+'" data-stage="'+esc(st)+'" value="'+esc((x.dates||{})[st]||"")+'"></td>').join("");
     let note='';
     if(notes[x.rid]) note='<div class="msg ok">已写入飞书表</div>';
     if(errs[x.rid]) note='<div class="msg err">'+esc(errs[x.rid])+'</div>';
@@ -118,16 +132,21 @@ window.save=async function(rid){
       body:JSON.stringify({record_id:rid,dates:dates})});
     const j=await r.json();
     if(!r.ok||!j.ok) throw new Error(j.error||("HTTP "+r.status));
-    notes[rid]=true; toast("已写入飞书表");
+    notes[rid]=true; toast("已写入飞书表"); patchLocal(rid,dates);
   }catch(e){errs[rid]="写入失败："+e.message;toast("写入失败");}
   if(btn){btn.disabled=false;btn.textContent="保存";}
   render();
 };
 tellSel.onchange=e=>{filterTell=e.target.value;render();};
 document.getElementById("q").oninput=render;
-load().then(render).catch(e=>{
-  tellSel.innerHTML='<option value="ALL">全部跟单</option>';
-  document.getElementById("tb").innerHTML='<tr><td colspan="10" class="empty">加载失败：'+esc(e.message)+'</td></tr>';
+const cached=readLocal();
+if(cached&&cached.data&&Array.isArray(cached.data.rows)&&cached.data.rows.length) applyData(cached.data,false);
+refresh().catch(e=>{
+  if(DATA.rows.length){document.querySelector(".hd .sub").textContent += "（更新失败："+esc(e.message)+"）";}
+  else{
+    tellSel.innerHTML='<option value="ALL">全部跟单</option>';
+    document.getElementById("tb").innerHTML='<tr><td colspan="10" class="empty">加载失败：'+esc(e.message)+'</td></tr>';
+  }
 });
 </script>
 </body>
